@@ -1,0 +1,105 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  email     String?  @unique
+  phone     String?  @unique
+  role      String   // admin, staff
+  branch    String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("users")
+}
+
+model Donor {
+  id              String   @id @default(cuid())
+  name            String
+  phone           String   @unique
+  email           String?
+  city            String?
+  tags            String[]
+  lastDonationAt  DateTime?
+  consent         Json     // {whatsapp: boolean, sms: boolean}
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@map("donors")
+}
+
+model Donation {
+  id          String   @id @default(cuid())
+  donorId     String
+  type        String
+  amount      Float
+  donatedAt   DateTime
+  endAt       DateTime?
+  status      String   // active, expired, expiring
+  notes       String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("donations")
+}
+
+model MessageTemplate {
+  id        String   @id @default(cuid())
+  channel   String   // whatsapp, sms
+  title     String
+  body      String
+  variables String[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("message_templates")
+}
+
+model MessageJob {
+  id         String   @id @default(cuid())
+  channel    String
+  templateId String
+  scheduleAt DateTime?
+  rateLimit  Int
+  createdBy  String
+  status     String   // queued, sent, failed
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@map("message_jobs")
+}
+
+model MessageRecipient {
+  id             String   @id @default(cuid())
+  jobId          String
+  donorId        String
+  status         String
+  providerMessageId String?
+  deliveredAt    DateTime?
+  failedReason   String?
+  createdAt      DateTime @default(now())
+
+  @@map("message_recipients")
+}
+
+model AuditLog {
+  id     String   @id @default(cuid())
+  actorId String
+  action String
+  entity String
+  before Json?
+  after  Json?
+  at     DateTime @default(now())
+
+  @@map("audit_logs")
+}
